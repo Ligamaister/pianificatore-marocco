@@ -476,7 +476,9 @@
   }
   function rideWithGps() {
     var c = E.rwgps, box = document.getElementById('pf-rwgps');
-    if (!c || !R || R.tappe.length < 1) { box.innerHTML = ''; return; }
+    // Le tappe si portano su Ride with GPS solo quando la traccia e' quella definitiva (`"traccia": "definitiva"` in evento.js):
+    // con una traccia preliminare la gente si ritroverebbe nell'account percorsi da buttare. In prova (?prova=1) si vede sempre.
+    if (!c || !R || R.tappe.length < 1 || (E.traccia !== 'definitiva' && !PROVA)) { box.innerHTML = ''; return; }
     var h = '<h2>' + passo(5, t('passo_rwgps')) + '</h2><p>' + esc(tx(c.testo) || t('rwgps_intro')) + '</p><p class="pf-azioni">';
     if (c.invio) h += '<button class="pf-btn pieno" data-azione="rwgps-manda">' + esc(t('rwgps_manda')) + '</button> ';
     h += '<button class="pf-btn' + (c.invio ? '' : ' pieno') + '" data-azione="rwgps-scarica">' + esc(t('rwgps_scarica')) + '</button> ' +
