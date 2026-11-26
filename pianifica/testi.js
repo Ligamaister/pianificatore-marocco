@@ -2,6 +2,13 @@
 // Regola: niente carattere due punti nel testo visibile (ammesso solo negli orari).
 window.PIANIFICA_TESTI = {
   it: {
+    partnership: 'in partnership con', rwgps_mappa_nota: 'Mappa e altimetria di Ride with GPS. Le notti si spostano sul profilo qui sopra.',
+    passo_rwgps: 'Porta le tappe su Ride with GPS',
+    rwgps_intro: 'Qui decidi dove dormi. Per pedalare usa Ride with GPS, che ti guida con la voce e funziona senza rete. Le tue tappe diventano un percorso per ogni giorno nel tuo account.',
+    rwgps_manda: 'Manda le tappe al mio Ride with GPS', rwgps_scarica: 'Scarica le tappe, un file per giorno', rwgps_carica: 'Apri il caricamento di Ride with GPS',
+    rwgps_ufficiale: 'Apri il percorso ufficiale su Ride with GPS',
+    rwgps_come: 'Come si fa. Scarica la cartella compressa, aprila, seleziona tutti i file e trascinali nel caricamento di Ride with GPS, poi scegli «Save as Routes». Trovi un percorso per ogni giorno, con il nome della tappa.',
+    rwgps_tappa: '{evento} · Giorno {n} di {tot} · {da} → {a}',
     titolo: 'Pianificatore Bike Adventure Series', passo_modulo: 'Pianifica il tuo viaggio', passo_dettagli: 'I dettagli giorno per giorno',
     dettagli_intro: 'Quando sei sicuro delle tue tappe, apri i dettagli di ogni giorno. Trovi la descrizione, l\'altimetria e i servizi paese per paese.', dettagli_apri: 'Sono sicuro delle mie tappe',
     intro: 'Scegli il percorso, i giorni e dove vuoi dormire. Ti proponiamo le notti con la fatica divisa in parti uguali, con i servizi lungo la strada.',
@@ -51,6 +58,13 @@ window.PIANIFICA_TESTI = {
     giorni_n: '{n} giorni', giorno_1: '1 giorno'
   },
   en: {
+    partnership: 'in partnership with', rwgps_mappa_nota: 'Map and elevation by Ride with GPS. Move the nights on the profile above.',
+    passo_rwgps: 'Take your stages to Ride with GPS',
+    rwgps_intro: 'Here you decide where you sleep. To ride, use Ride with GPS, with voice navigation that works offline. Your stages become one route per day in your account.',
+    rwgps_manda: 'Send the stages to my Ride with GPS', rwgps_scarica: 'Download the stages, one file per day', rwgps_carica: 'Open the Ride with GPS upload page',
+    rwgps_ufficiale: 'Open the official route on Ride with GPS',
+    rwgps_come: 'How it works. Download the zipped folder, open it, select all the files and drop them on the Ride with GPS upload page, then choose «Save as Routes». You get one route per day, named after the stage.',
+    rwgps_tappa: '{evento} · Day {n} of {tot} · {da} → {a}',
     titolo: 'Bike Adventure Series planner', passo_modulo: 'Plan your trip', passo_dettagli: 'The details day by day',
     dettagli_intro: 'When you are sure about your stages, open the details of each day. You get the description, the elevation and the services village by village.', dettagli_apri: 'I am sure about my stages',
     intro: 'Choose the route, the days and where you want to sleep. We suggest the nights with the effort split in equal parts, with the services along the way.',

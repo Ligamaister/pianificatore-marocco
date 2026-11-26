@@ -9,6 +9,7 @@ window.PIANIFICA_EVENTO = {
   "testi": {"intro": {}, "fonte_servizi": {}},
   "giorni": {"min": 5, "max": 13},
   "acqua": "bottiglia",
+  "rwgps": {"logo_serie": "logo-bas.svg", "route_id": "57978330", "privacy_code": "NfHpoa2gCAnjNftSlwLOe27YIEG78Yk9"},
   "stay22": {"aid": "adventurelabsrl", "campaign": "marocco", "provider": "booking"},
   "date": {"partenza_min": "2027-03-21", "partenza_max": "2027-03-21", "ultimo_giorno": "2027-04-02", "avviso_oltre": {"it": "La festa dei finisher a Sidi Ifni è il 2 aprile.", "en": "The finisher party in Sidi Ifni is on 2 April."}},
   "tratti": {

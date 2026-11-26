@@ -32,6 +32,7 @@
   document.documentElement.lang = L;
   function t(k) { var v = (TT[L] && TT[L][k]); if (v == null && TT.it) v = TT.it[k]; return v == null ? k : v; }
   var BOTT = E.acqua === 'bottiglia';
+  var RWMAPPA = !!(E.rwgps && E.rwgps.route_id);
   var t0 = t;
   t = function (k) { if (BOTT && (k === 's_acqua' || k === 'c_acqua' || k === 'rc_acqua')) { var v = t0(k + '_bott'); if (v !== k + '_bott') return v; } return t0(k); };
   function tx(v) { return M.testo(v, L) || ''; }
@@ -85,17 +86,22 @@
       (E.ritorno && E.ritorno.url ? '<a href="' + esc(E.ritorno.url) + '">← ' + esc(tx(E.ritorno.testo)) + '</a>' : '') +
       '<span class="pf-lingue">' + LINGUE.map(function (x) { return '<button data-lang="' + x + '" class="' + (x === L ? 'on' : '') + '">' + x.toUpperCase() + '</button>'; }).join(' ') + '</span>' +
     '</header>' +
-    '<section class="pf-intro"><h1 id="pf-titolo"></h1><p id="pf-intro-t"></p></section>' +
+    '<section class="pf-intro"><h1 id="pf-titolo"></h1>' +
+      (E.rwgps ? '<p class="pf-partner">' + (E.rwgps.logo_serie ? '<img class="pf-logo-serie" src="' + esc(E.rwgps.logo_serie) + '" alt="Bike Adventure Series">' : '') +
+        '<span>' + esc(t('partnership')) + '</span>' +
+        '<a href="https://ridewithgps.com" target="_blank" rel="noopener"><img class="pf-logo-rwgps" src="https://ridewithgps.com/images/logos/horizontal-logo.svg" alt="Ride with GPS"></a></p>' : '') +
+      '<p id="pf-intro-t"></p></section>' +
     '<h2 id="pf-h-modulo"></h2>' +
     '<section class="pf-modulo" id="pf-modulo"></section>' +
     '<div class="pf-riepilogo" id="pf-riep"></div>' +
     '<div class="pf-avvisi" id="pf-avv"></div>' +
     '<section id="pf-nota-b"></section>' +
-    '<section><h2 id="pf-h-profilo"></h2><p class="pf-suggerimento" id="pf-sugg"></p><div class="pf-grafici"><div id="pf-profilo"></div><div id="pf-mappa"></div></div>' +
+    '<section><h2 id="pf-h-profilo"></h2><p class="pf-suggerimento" id="pf-sugg"></p><div class="pf-grafici"><div id="pf-profilo"></div>' + (RWMAPPA ? '<div id="pf-mappa-rwgps"></div><div id="pf-mappa" style="display:none"></div>' : '<div id="pf-mappa"></div>') + '</div>' +
       '<p class="pf-statriga" id="pf-stat"></p><p class="pf-legenda" id="pf-leg"></p>' +
       '</section>' +
     '<section id="pf-tappe"></section>' +
     '<section id="pf-ppp"></section>' +
+    '<section id="pf-rwgps"></section>' +
     '<footer class="pf-piede" id="pf-piede"></footer>';
   document.title = (tx(E.testi && E.testi.titolo) || t('titolo')) + ' · ' + E.nome;
   document.getElementById('pf-titolo').textContent = tx(E.testi && E.testi.titolo) || t('titolo');
@@ -108,7 +114,13 @@
   var prof = null, mappa = null;
   function crea() {
     try {
-      if (window.PianificaMappa && window.PianificaMappa.crea) {
+      if (RWMAPPA) {
+        // mappa e altimetria ufficiali di Ride with GPS, incorporate. La nostra mappa non si crea.
+        var c = E.rwgps, src = 'https://ridewithgps.com/embeds?type=route&id=' + encodeURIComponent(c.route_id) + '&metricUnits=true&sampleGraph=true' +
+          (c.privacy_code ? '&privacyCode=' + encodeURIComponent(c.privacy_code) : '');
+        document.getElementById('pf-mappa-rwgps').innerHTML = '<iframe src="' + esc(src) + '" title="Ride with GPS" loading="lazy" scrolling="no"></iframe>' +
+          '<p class="pf-piccolo">' + esc(t('rwgps_mappa_nota')) + '</p>';
+      } else if (window.PianificaMappa && window.PianificaMappa.crea) {
         mappa = window.PianificaMappa.crea(document.getElementById('pf-mappa'), { t: t, lingua: L, onHover: function (km) { if (prof && prof.evidenzia) prof.evidenzia(km); } });
       }
     } catch (e) { console.warn('mappa', e); mappa = null; }
@@ -453,6 +465,81 @@
     document.getElementById('pf-ppp').innerHTML = h;
   }
 
+  // Passaggio delle tappe a Ride with GPS, partner di navigazione. Si accende con `rwgps: {...}` in evento.js.
+  //   percorso  indirizzo del percorso ufficiale su Ride with GPS (facoltativo)
+  //   invio     indirizzo della funzione che carica le tappe nell'account della persona (facoltativo, vedi docs/ride-with-gps.md)
+  // Senza `invio` la persona scarica un file con una traccia per giorno e lo carica a mano, che funziona da subito.
+  function gpxTappe() {
+    var ev = [E.nome, E.edizione].filter(Boolean).join(' '), tot = R.tappe.length;
+    var tp = R.tappe.map(function (x) { return { km0: x.km0, km1: x.km1, nome: f('rwgps_tappa', { evento: ev, n: x.n, tot: tot, da: nomePunto(x.da), a: nomePunto(x.a) }) }; });
+    return M.gpx(R.p, R.piano, M.TESTI_GPX, { lingua: L, tipi: R.tipi, tappe: tp });
+  }
+  function rideWithGps() {
+    var c = E.rwgps, box = document.getElementById('pf-rwgps');
+    if (!c || !R || R.tappe.length < 1) { box.innerHTML = ''; return; }
+    var h = '<h2>' + passo(5, t('passo_rwgps')) + '</h2><p>' + esc(tx(c.testo) || t('rwgps_intro')) + '</p><p class="pf-azioni">';
+    if (c.invio) h += '<button class="pf-btn pieno" data-azione="rwgps-manda">' + esc(t('rwgps_manda')) + '</button> ';
+    h += '<button class="pf-btn' + (c.invio ? '' : ' pieno') + '" data-azione="rwgps-scarica">' + esc(t('rwgps_scarica')) + '</button> ' +
+      '<a class="pf-btn" href="https://ridewithgps.com/upload" target="_blank" rel="noopener">' + esc(t('rwgps_carica')) + '</a>';
+    if (c.percorso) h += ' <a class="pf-btn" href="' + esc(c.percorso) + '" target="_blank" rel="noopener">' + esc(t('rwgps_ufficiale')) + '</a>';
+    h += '</p><p class="pf-piccolo">' + esc(t('rwgps_come')) + '</p>';
+    box.innerHTML = h;
+  }
+  // Cartella compressa senza compressione (solo «store»), scritta a mano per non portarsi dietro una libreria.
+  // Serve perche' il caricamento di Ride with GPS fonde in un percorso solo un file con piu' tracce (provato il 26/11/2026):
+  // per avere un percorso per giorno ci vuole un file per giorno.
+  function zipStore(files) {
+    var enc = new TextEncoder(), tab = [], n, c, k;
+    for (n = 0; n < 256; n++) { c = n; for (k = 0; k < 8; k++) { c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; } tab[n] = c >>> 0; }
+    function crc(b) { var x = 0xFFFFFFFF; for (var i = 0; i < b.length; i++) { x = tab[(x ^ b[i]) & 0xFF] ^ (x >>> 8); } return (x ^ 0xFFFFFFFF) >>> 0; }
+    function u16(v) { return [v & 255, (v >>> 8) & 255]; }
+    function u32(v) { return [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255]; }
+    var parti = [], centrale = [], off = 0;
+    files.forEach(function (fl) {
+      var nome = enc.encode(fl.nome), dati = enc.encode(fl.testo), cr = crc(dati);
+      var comune = [].concat(u16(20), u16(0x0800), u16(0), u16(0), u16(0x21), u32(cr), u32(dati.length), u32(dati.length), u16(nome.length), u16(0));
+      var loc = new Uint8Array([0x50, 0x4B, 3, 4].concat(comune));
+      parti.push(loc, nome, dati);
+      centrale.push(new Uint8Array([0x50, 0x4B, 1, 2].concat(u16(20), comune, u16(0), u16(0), u16(0), u32(0), u32(off))), nome);
+      off += loc.length + nome.length + dati.length;
+    });
+    var lc = centrale.reduce(function (s, x) { return s + x.length; }, 0);
+    var fine = new Uint8Array([0x50, 0x4B, 5, 6].concat(u16(0), u16(0), u16(files.length), u16(files.length), u32(lc), u32(off), u16(0)));
+    return new Blob(parti.concat(centrale, [fine]), { type: 'application/zip' });
+  }
+  function fileTappe() {
+    var ev = [E.nome, E.edizione].filter(Boolean).join(' '), tot = R.tappe.length, cifre = String(tot).length;
+    return R.tappe.map(function (x) {
+      var nome = f('rwgps_tappa', { evento: ev, n: x.n, tot: tot, da: nomePunto(x.da), a: nomePunto(x.a) });
+      var num = ('000' + x.n).slice(-Math.max(2, cifre));
+      var pulito = (nomePunto(x.da) + '-' + nomePunto(x.a)).normalize('NFKD').replace(/[^\x20-\x7E]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase();
+      return { nome: 'giorno-' + num + '-' + pulito + '.gpx', testo: M.gpx(R.p, R.piano, M.TESTI_GPX, { lingua: L, tipi: R.tipi, finestra: [x.km0, x.km1], nome: nome }) };
+    });
+  }
+  function rwgpsScarica() {
+    try {
+      var b = zipStore(fileTappe());
+      var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = M.nomeFile(E, R.p, R.giorni, t('giorni_parola')).replace(/\.gpx$/, '-tappe.zip');
+      document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    } catch (e) { console.error(e); }
+  }
+  function rwgpsScaricaVecchio() {
+    try {
+      var b = new Blob([gpxTappe()], { type: 'application/gpx+xml' });
+      var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = M.nomeFile(E, R.p, R.giorni, t('giorni_parola')).replace(/\.gpx$/, '-tappe.gpx');
+      document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    } catch (e) { console.error(e); }
+  }
+  // Consegna alla funzione di invio con un normale modulo, in una scheda nuova: niente chiavi nella pagina, niente CORS.
+  function rwgpsManda() {
+    try {
+      var fo = document.createElement('form'); fo.method = 'post'; fo.action = E.rwgps.invio; fo.target = '_blank'; fo.style.display = 'none';
+      var campi = { gpx: gpxTappe(), evento: E.id || '', lingua: L, giorni: String(R.giorni), ritorno: location.href };
+      Object.keys(campi).forEach(function (k) { var i = document.createElement('textarea'); i.name = k; i.value = campi[k]; fo.appendChild(i); });
+      document.body.appendChild(fo); fo.submit(); setTimeout(function () { fo.remove(); }, 1000);
+    } catch (e) { console.error(e); }
+  }
+
   function piede() {
     var te = E.testi || {}, h = '';
     var fs = tx(te.fonte_servizi);
@@ -469,7 +556,7 @@
     try { R = calcola(); } catch (e) { console.error(e); document.getElementById('pf-riep').textContent = String(e && e.message || e); return; }
     if (!S.giorni || S.giorni !== R.giorni) S.giorni = R.giorni;
     salva();
-    modulo(); riepilogo(); avvisi(); nota(); disegna(); tappe(null); puntoPerPunto(); perGiorno(); piede();
+    modulo(); riepilogo(); avvisi(); nota(); disegna(); tappe(null); puntoPerPunto(); perGiorno(); rideWithGps(); piede();
     var r0 = R;
     meteoGiorni(function (m) { if (m && R === r0) tappe(m); });
   }
@@ -496,6 +583,8 @@
     else if (d.avv) { S.avvisi = S.avvisi.indexOf(d.avv) >= 0 ? S.avvisi.filter(function (x) { return x !== d.avv; }) : M.SERVIZI.filter(function (x) { return x === d.avv || S.avvisi.indexOf(x) >= 0; }); }
     else if (d.soglia) { S.soglia = +d.soglia; }
     else if (d.azione === 'gpx') { scaricaGpx(); return; }
+    else if (d.azione === 'rwgps-scarica') { rwgpsScarica(); return; }
+    else if (d.azione === 'rwgps-manda') { rwgpsManda(); return; }
     else if (d.azione === 'stampa') { if (!dettagliAperti) { dettagliAperti = true; puntoPerPunto(); perGiorno(); } window.print(); return; }
     else if (d.azione === 'dettagli') { dettagliAperti = true; puntoPerPunto(); perGiorno(); document.getElementById('pf-ppp').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
     else if (d.azione === 'giorni') { giorniAperti = !giorniAperti; perGiorno(); return; }

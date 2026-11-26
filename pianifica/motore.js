@@ -1173,7 +1173,10 @@
     opz = opz || {};
     var T = unisciTesti(TESTI_GPX, testi || {}), L = opz.lingua || T.lingua || 'it', ev = p.evento || {};
     var tipi = opz.tipi || (piano && piano.tipi) || [], w = [];
+    // opz.finestra = [km0, km1] scrive solo quel pezzo di viaggio (una tappa), con i suoi punti
+    var fin = opz.finestra && opz.finestra.length === 2 ? [Math.max(0, +opz.finestra[0]), Math.min(p.kmTot, +opz.finestra[1])] : null;
     function wpt(km, lat, lon, nome, desc, sym, tipo) {
+      if (fin && (km < fin[0] - 1e-6 || km > fin[1] + 1e-6)) { return; }
       if (typeof lat !== 'number' || typeof lon !== 'number' || !isFinite(lat) || !isFinite(lon)) { return; }
       var nm = pulisci(nome);
       if (!nm) { return; }
@@ -1236,9 +1239,23 @@
       x.push('<wpt lat="' + q.lat.toFixed(6) + '" lon="' + q.lon.toFixed(6) + '"><name>' + esc(q.nome) + '</name><desc>' + esc(q.desc) +
              '</desc><sym>' + esc(q.sym) + '</sym><type>' + esc(q.tipo) + '</type></wpt>');
     });
+    function trkpt(lat, lon, ele) { x.push('<trkpt lat="' + lat.toFixed(6) + '" lon="' + lon.toFixed(6) + '"><ele>' + (Math.round(ele * 10) / 10).toFixed(1) + '</ele></trkpt>'); }
+    function pezzo(k0, k1) {
+      var pa = punto(p, k0), pb = punto(p, k1), j;
+      x.push('<trkseg>'); trkpt(pa.lat, pa.lon, pa.ele);
+      for (j = 0; j < p.km.length; j++) { if (p.km[j] > k0 + 1e-6 && p.km[j] < k1 - 1e-6) { trkpt(p.lat[j], p.lon[j], p.ele[j]); } }
+      trkpt(pb.lat, pb.lon, pb.ele); x.push('</trkseg>');
+    }
+    // opz.tappe = [{ km0, km1, nome }] scrive una traccia per tappa nello stesso file
+    if (opz.tappe && opz.tappe.length) {
+      opz.tappe.forEach(function (tp) { x.push('<trk><name>' + esc(pulisci(tp.nome) || nome) + '</name>'); pezzo(tp.km0, tp.km1); x.push('</trk>'); });
+      x.push('</gpx>');
+      return x.join('\n') + '\n';
+    }
     x.push('<trk><name>' + esc(nome) + '</name>');
     var seg = null;
-    p.pezzi.forEach(function (pz) {
+    if (fin) { pezzo(fin[0], fin[1]); }
+    (fin ? [] : p.pezzi).forEach(function (pz) {
       var i = pz.i0;
       if (!pz.unito || !seg) {
         if (seg) { x.push('</trkseg>'); }
