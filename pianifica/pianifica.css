@@ -1,0 +1,88 @@
+/* Pianificatore generico. I colori arrivano da evento.colori come variabili, impostate da interfaccia.js */
+:root{--pf-primario:#a80030;--pf-primario-chiaro:#c41d47;--pf-accento:#b8860b;--pf-fondo:#f7f3eb;--pf-carta:#fff;--pf-inchiostro:#241419;--pf-spento:#5c4a4e;--pf-linea:rgba(36,20,25,.14);--pf-titoli:'Space Grotesk',system-ui,sans-serif;--pf-testo:'Inter',system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--pf-fondo);color:var(--pf-inchiostro);font-family:var(--pf-testo);font-size:15px;line-height:1.5;overflow-x:hidden}
+.pf{max-width:1100px;margin:0 auto;padding:0 16px 48px}
+.pf h1,.pf h2,.pf h3{font-family:var(--pf-titoli);line-height:1.15;margin:0 0 .5em}
+.pf h1{font-size:clamp(26px,5vw,40px);color:var(--pf-primario)}
+.pf h2{font-size:22px;margin-top:1.6em}
+.pf-testa{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--pf-linea);flex-wrap:wrap}
+.pf-testa img{height:40px;width:auto}
+.pf-testa .pf-sp{flex:1}
+.pf-testa a{color:var(--pf-inchiostro);text-decoration:none;font-weight:500}
+.pf-lingue button{border:1px solid var(--pf-linea);background:transparent;padding:4px 10px;border-radius:999px;cursor:pointer;font:inherit;color:var(--pf-inchiostro)}
+.pf-lingue button.on{background:var(--pf-primario);color:#fff;border-color:var(--pf-primario)}
+.pf-intro{margin:20px 0 10px}
+.pf-intro p{max-width:70ch;color:var(--pf-spento)}
+.pf-modulo{background:var(--pf-carta);border:1px solid var(--pf-linea);border-radius:14px;padding:16px;display:grid;gap:14px}
+.pf-campo>label,.pf-campo>.pf-et{display:block;font-weight:600;font-family:var(--pf-titoli);margin-bottom:6px}
+.pf-pulsanti{display:flex;flex-wrap:wrap;gap:6px}
+.pf-pulsanti button,.pf-btn{border:1px solid var(--pf-linea);background:var(--pf-fondo);color:var(--pf-inchiostro);padding:7px 12px;border-radius:999px;cursor:pointer;font:inherit;font-size:14px}
+.pf-pulsanti button.on{background:var(--pf-primario);border-color:var(--pf-primario);color:#fff}
+.pf-btn.pieno{background:var(--pf-primario);border-color:var(--pf-primario);color:#fff;font-weight:600}
+.pf-cursore{display:flex;align-items:center;gap:10px}
+.pf-cursore input[type=range]{flex:1;accent-color:var(--pf-primario);min-width:0}
+.pf-cursore b{font-family:var(--pf-titoli);font-size:20px;min-width:2.2em;text-align:right}
+.pf-piccolo{font-size:13px;color:var(--pf-spento)}
+.pf input[type=date]{font:inherit;padding:6px 8px;border:1px solid var(--pf-linea);border-radius:8px;background:var(--pf-fondo);color:var(--pf-inchiostro)}
+.pf-azioni{display:flex;gap:8px;flex-wrap:wrap}
+.pf-riepilogo{margin:16px 0;padding:12px 16px;border-left:4px solid var(--pf-primario);background:var(--pf-carta);border-radius:8px;font-size:15px}
+.pf-riepilogo b{font-family:var(--pf-titoli)}
+.pf-nota{background:var(--pf-carta);border:1px solid var(--pf-linea);border-radius:12px;padding:12px 16px}
+.pf-nota p{margin:.3em 0}
+.pf-avvisi .pf-avviso{background:#fff4e0;border:1px solid var(--pf-accento);border-radius:10px;padding:10px 14px;margin:8px 0}
+.pf-grafici{display:grid;gap:12px}
+#pf-profilo{min-height:40px}
+#pf-mappa{min-height:40px}
+.pf-statriga{display:flex;gap:18px;flex-wrap:wrap;font-size:14px}
+.pf-legenda{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--pf-spento)}
+.pf-legenda i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.pf-tab{width:100%;border-collapse:collapse;background:var(--pf-carta);font-size:14px}
+.pf-tab th,.pf-tab td{padding:6px 8px;border-bottom:1px solid var(--pf-linea);text-align:left;vertical-align:top}
+.pf-tab th{font-family:var(--pf-titoli);font-weight:600;background:var(--pf-fondo)}
+.pf-tab td.n,.pf-tab th.n{text-align:right;white-space:nowrap}
+.pf-tab tr.pf-tot td{font-weight:700}
+.pf-tab tr.pf-notte td{background:rgba(168,0,48,.07);font-weight:600}
+.pf-scorri{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:10px;border:1px solid var(--pf-linea);max-width:100%}
+.pf-sigla{display:inline-block;min-width:1.6em;padding:0 5px;border-radius:5px;background:var(--pf-primario);color:#fff;font-size:12px;font-weight:700;text-align:center}
+.pf-pallino{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--pf-primario)}
+.pf-giorno h3{margin-top:1.2em;font-size:18px}
+.pf-zona img{max-width:160px;border-radius:6px;display:block;margin-top:4px}
+.pf-piede{margin-top:28px;padding-top:12px;border-top:1px solid var(--pf-linea);font-size:13px;color:var(--pf-spento)}
+.pf-piede a{color:var(--pf-primario)}
+.pf-cancello{padding:40px 0;text-align:center}
+@media (min-width:860px){.pf-modulo{grid-template-columns:1fr 1fr}.pf-modulo .pf-largo{grid-column:1/-1}}
+@media (max-width:480px){.pf-tab{font-size:13px}.pf-tab th,.pf-tab td{padding:5px 5px}}
+@media print{
+  body{background:#fff;font-size:11px}
+  .pf-testa .pf-lingue,.pf-testa a,.pf-modulo,.pf-azioni,#pf-mappa .pf-mappa-pulsanti,.leaflet-control-container{display:none!important}
+  .pf-scorri{overflow:visible;border:0}
+  .pf-giorno{break-inside:avoid-page}
+  .pf h2{break-after:avoid}
+}
+
+/* tasto di prenotazione e altimetria giorno per giorno */
+.pf-prenota{display:inline-block;text-decoration:none;font-size:13px;padding:5px 10px;white-space:nowrap;max-width:240px;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
+.pf-giorno{margin-top:18px}
+.pf-giorno h3{font-size:15px;margin:0 0 4px}
+@media print{.pf-col-prenota{display:none!important}}
+
+/* suggerimento sopra il profilo: le notti si trascinano */
+.pf-suggerimento{margin:0 0 10px;font-size:14px;line-height:1.5}
+.pf-suggerimento:empty{display:none}
+.pf-sugg-pallino{display:inline-block;width:20px;height:20px;line-height:20px;border-radius:50%;background:var(--pf-primario);color:#fff;font-size:11px;font-weight:700;text-align:center;vertical-align:1px;margin-right:4px}
+@media print{.pf-suggerimento{display:none!important}}
+
+.pf-giorno-prof:not(:empty){margin:6px 0 8px}
+
+.pf-notte .pf-prenota{margin-left:8px}
+
+/* descrizione del giorno */
+.pf-racconto{max-width:760px;margin:6px 0 10px;font-size:15px;line-height:1.55}
+.pf-racconto p{margin:0 0 6px}
+.pf-racconto .pf-fatti{color:var(--pf-spento);font-size:14px}
+
+/* titoli numerati */
+.pf-passo{display:inline-block;width:1.7em;height:1.7em;line-height:1.7em;border-radius:50%;background:var(--pf-primario);color:#fff;font-size:.8em;font-weight:700;text-align:center;margin-right:.5em;vertical-align:.08em}
+#pf-h-modulo{margin-bottom:10px}
