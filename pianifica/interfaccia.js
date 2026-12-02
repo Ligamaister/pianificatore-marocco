@@ -208,7 +208,7 @@
       SOGLIE.map(function (s) { return '<button data-soglia="' + s + '" class="' + (S.soglia === s ? 'on' : '') + '">' + s + ' km</button>'; }).join('') + '</div></div>';
     var dmin = (PROVA || !E.date) ? '' : (E.date.partenza_min ? ' min="' + esc(E.date.partenza_min) + '"' : '') + (E.date.partenza_max ? ' max="' + esc(E.date.partenza_max) + '"' : '');
     h += '<div class="pf-campo"><label for="pf-data">' + esc(t('data')) + '</label><input id="pf-data" type="date" value="' + esc(S.data) + '"' + dmin + '></div>';
-    h += '<div class="pf-campo pf-largo pf-azioni"><button class="pf-btn pieno" data-azione="gpx">' + esc(t('gpx')) + '</button><button class="pf-btn" data-azione="stampa">' + esc(t('stampa')) + '</button></div>';
+    h += '<div class="pf-campo pf-largo pf-azioni"><button class="pf-btn pieno" data-azione="stampa">' + esc(t('stampa')) + '</button></div>';
     document.getElementById('pf-modulo').innerHTML = h;
   }
 
@@ -478,7 +478,7 @@
     var c = E.rwgps, box = document.getElementById('pf-rwgps');
     // Le tappe si portano su Ride with GPS solo quando la traccia e' quella definitiva (`"traccia": "definitiva"` in evento.js):
     // con una traccia preliminare la gente si ritroverebbe nell'account percorsi da buttare. In prova (?prova=1) si vede sempre.
-    if (!c || !R || R.tappe.length < 1 || (E.traccia !== 'definitiva' && !PROVA)) { box.innerHTML = ''; return; }
+    if (!c || !R || R.tappe.length < 1 || true /* copia pubblica: la traccia non si scarica (2/12/2026) */) { box.innerHTML = ''; return; }
     var h = '<h2>' + passo(5, t('passo_rwgps')) + '</h2><p>' + esc(tx(c.testo) || t('rwgps_intro')) + '</p><p class="pf-azioni">';
     if (c.invio) h += '<button class="pf-btn pieno" data-azione="rwgps-manda">' + esc(t('rwgps_manda')) + '</button> ';
     h += '<button class="pf-btn' + (c.invio ? '' : ' pieno') + '" data-azione="rwgps-scarica">' + esc(t('rwgps_scarica')) + '</button> ' +
@@ -584,7 +584,7 @@
     else if (d.tipo) { var on = S.tipi.indexOf(d.tipo) >= 0; if (on && S.tipi.length === 1) return; S.tipi = on ? S.tipi.filter(function (x) { return x !== d.tipo; }) : TN.tipi.filter(function (x) { return x === d.tipo || S.tipi.indexOf(x) >= 0; }); }
     else if (d.avv) { S.avvisi = S.avvisi.indexOf(d.avv) >= 0 ? S.avvisi.filter(function (x) { return x !== d.avv; }) : M.SERVIZI.filter(function (x) { return x === d.avv || S.avvisi.indexOf(x) >= 0; }); }
     else if (d.soglia) { S.soglia = +d.soglia; }
-    else if (d.azione === 'gpx') { scaricaGpx(); return; }
+    else if (d.azione === 'gpx') { return; }
     else if (d.azione === 'rwgps-scarica') { rwgpsScarica(); return; }
     else if (d.azione === 'rwgps-manda') { rwgpsManda(); return; }
     else if (d.azione === 'stampa') { if (!dettagliAperti) { dettagliAperti = true; puntoPerPunto(); perGiorno(); } window.print(); return; }
